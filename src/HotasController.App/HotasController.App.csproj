@@ -19,7 +19,14 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Embedded in the exe; WPF windows without their own Icon use it too. -->
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- app-icon.png is the 512 px source the .ico was generated from; not shipped. -->
+    <None Remove="Assets\app-icon.png" />
+  </ItemGroup>
 
 </Project>
 
