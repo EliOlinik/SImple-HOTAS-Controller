@@ -50,6 +50,8 @@ publish.cmd
 
 The result is written to the `dist` folder.
 
+The app icon (a joystick on an "on" switch) is drawn in code by `tools/icon/Build-AppIcon.ps1`. To change it, edit the script and run it with Windows PowerShell: `powershell -NoProfile -STA -ExecutionPolicy Bypass -File tools\icon\Build-AppIcon.ps1`. It rewrites `app.ico` and `app-icon.png` in `src/HotasController.App/Assets`.
+
 ## How it works
 
 The app performs two simple tasks:
