@@ -39,6 +39,7 @@ src/HotasController.Core    net8.0          pure logic, models, interfaces. No W
 src/HotasController.Win32   net8.0-windows  SetupAPI / CfgMgr32 / HID via CsWin32. Implements Core's interfaces.
 src/HotasController.App     net8.0-windows  WPF + MVVM. Composition root is App.CreateMainViewModel.
 tests/HotasController.Tests xUnit, references Core only
+tools/icon/Build-AppIcon.ps1 draws the app icon with WPF (Windows PowerShell 5.1, -STA) into src/HotasController.App/Assets
 tools/HotasController.Dump  read-only console diagnostic: device list, `--snapshot <file> [--vid 0738]` and `--diff a b` to compare driver and devnode state, plus guarded manual `--disable`/`--enable` flags (with `--log <file>` to keep the step log)
 ```
 
@@ -103,7 +104,8 @@ tools/HotasController.Dump  read-only console diagnostic: device list, `--snapsh
 - **Checkbox that acts immediately:** bind `IsChecked` two-way to a property whose setter starts the async toggle, and raise `PropertyChanged` for it afterwards so the box snaps back if the change failed. A one-way binding is replaced once the user clicks.
 - **ComboBox quirk:** clearing the bound `ItemsSource` resets the selected item to `null` and pushes that back to the view model. Read the wanted selection **before** clearing the list.
 - **Status colours** (green enabled, red disabled, yellow working, grey unplugged) are `DataTrigger`s on the ellipse; put the "working" trigger last so it wins.
-- **Icons** are glyphs from the system icon font (`Segoe MDL2 Assets`): Bluetooth `E702`, USB `E88E`. No image assets.
+- **Icons** in the UI are glyphs from the system icon font (`Segoe MDL2 Assets`): Bluetooth `E702`, USB `E88E`. No image assets in the UI.
+- **App icon** (a joystick standing on an "on" toggle switch) is drawn in code by `tools/icon/Build-AppIcon.ps1`, which writes `Assets/app.ico` and `Assets/app-icon.png`. Change the shapes there and rerun it; do not edit the `.ico` by hand. It is embedded through `ApplicationIcon`, and windows without their own `Icon` use it. Frames below 256 px are classic bitmaps, because PNG frames at small sizes render as noise in some Windows readers. Keep the design legible at 16 px: bold shapes, no text.
 - GridView columns cannot be star-sized, so keep the default window width close to the sum of the column widths to avoid blank space on the right.
 
 ## Shell and tooling lessons (Windows)
@@ -112,6 +114,7 @@ tools/HotasController.Dump  read-only console diagnostic: device list, `--snapsh
 - **Passing text with double quotes to a native command** (for example a PR body to `gh`) breaks arguments in 5.1. Put the text in a variable (`$body = @'...'@`) and pass `--body $body`. Do not use `jq` expressions with backslashes in PowerShell. Use `ConvertFrom-Json`.
 - A multi-line commit message via `git commit -F - @'...'@` failed. Use several `-m` arguments with backtick line continuations.
 - **Bash heredocs mangle backslashes and some quotes.** A regex lost a `\\` and a large heredoc failed outright. Create files with the Write tool and change them with Edit instead.
+- PowerShell scripts: a built-in alias beats a function of the same name (`R` is `Invoke-History`), so give helpers Verb-Noun names. The comma binds tighter than arithmetic, so `New-Object T($a / 2, $b)` passes an array; compute values into variables first.
 - Python is not installed. Use the Edit tool, `sed` or PowerShell for text changes.
 - **Windows PowerShell 5.1 cannot load .NET 8 assemblies**, so you cannot call the project's DLLs from a PowerShell script. To try Win32 code, make a throwaway console project in the session scratchpad that references the built DLLs, run it against a temp folder only, then delete the project and the temp folder. The agent shell is usually **not elevated**, so anything that needs administrator rights (accepting a properly owned data folder, toggling devices) can only be verified by the user running the app.
 - The data folder is limited to administrators, so `tools/HotasController.Dump` shows a warning instead of the saved state unless it runs in an elevated terminal.
